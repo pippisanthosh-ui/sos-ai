@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SOS</title>
+<link rel="icon" href="sos-logo.jpg">
+<link rel="apple-touch-icon" href="sos-logo.jpg">
+<meta name="claude:search" content="SOS is a three-tab workspace: an AI assistant with app/website scaffold generator and API key maker, a health helper with symptom triage, budget hospital finder and a 108 emergency button, and a lab report checker. Similar to a symptom checker plus an AI chat tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf9f5;--card:#ffffff;--tx:#141413;--mut:#73726c;--bd:#e8e6dc;--soft:#f0eee6;--acc:#c96442;--acc2:#d97757;--acc3:#e8a87c;--rose:#b3261e;--rosebg:#fdf0ee;--ok:#2f7d4f;--code:#262624;--codetx:#e8e6dc;
+box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1f1d;--card:#2a2a28;--tx:#faf9f5;--mut:#a09f97;--bd:#43433f;--soft:#353532;--rosebg:#3a2321;--ok:#6fcf97;--code:#141413}}
+:root[data-theme="dark"]{--bg:#1f1f1d;--card:#2a2a28;--tx:#faf9f5;--mut:#a09f97;--bd:#43433f;--soft:#353532;--rosebg:#3a2321;--ok:#6fcf97;--code:#141413}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 16px 210px;overflow-x:hidden}
+
+/* animated ambient background */
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(80px);opacity:.35;pointer-events:none}
+body::before{width:420px;height:420px;top:-140px;right:-120px;background:radial-gradient(circle,var(--acc3),transparent 70%);animation:drift1 18s ease-in-out infinite alternate}
+body::after{width:380px;height:380px;bottom:-140px;left:-120px;background:radial-gradient(circle,var(--acc2),transparent 70%);opacity:.22;animation:drift2 22s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(-60px,50px) scale(1.15)}}
+@keyframes drift2{to{transform:translate(70px,-40px) scale(1.1)}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes slideInR{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(201,100,66,.35)}50%{box-shadow:0 0 0 8px rgba(201,100,66,0)}}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+@keyframes shimmer{to{background-position:200% 0}}
+
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);text-align:center;padding:calc(14px + env(safe-area-inset-top,0px)) 0 12px;font:400 19px ui-serif,Georgia,serif}
+.w{max-width:640px;margin:0 auto}
+#empty{text-align:center;padding:48px 0 16px;animation:fadeUp .5s ease}
+.logo{color:var(--acc2);font-size:40px;line-height:1}
+.logo img,.applogo{width:72px;height:72px;border-radius:20px;object-fit:cover;display:block;margin:0 auto;box-shadow:0 8px 28px rgba(201,100,66,.28);animation:float 4s ease-in-out infinite}
+.applogo{width:56px;height:56px;border-radius:16px;display:inline-block;vertical-align:middle;animation:float 4s ease-in-out infinite}
+#empty h1{margin:12px 0 0;font:400 32px/1.2 ui-serif,Georgia,serif;background:linear-gradient(100deg,var(--tx),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.u{width:fit-content;max-width:85%;margin:16px 0 16px auto;background:linear-gradient(135deg,var(--soft),var(--card));border:1px solid var(--bd);border-radius:20px 20px 6px 20px;padding:10px 16px;white-space:pre-wrap;word-break:break-word;animation:slideInR .28s ease both}
+.a{margin:8px 0 8px;white-space:pre-wrap;word-break:break-word;animation:fadeUp .35s ease both}
+.comp{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));padding:0 12px;z-index:6}
+.box{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--bd);border-radius:28px;padding:14px 14px 10px;box-shadow:0 8px 32px rgba(20,20,19,.14);transition:border-color .2s,box-shadow .2s}
+.box:focus-within{border-color:var(--acc2);box-shadow:0 8px 36px rgba(201,100,66,.22)}
+.box textarea{border:0;background:none;padding:2px 6px;max-height:120px;box-shadow:none!important;font-size:17px}
+.bar{display:flex;align-items:center;gap:8px;margin-top:6px}
+.ic{width:42px;height:42px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:24px;line-height:1;color:var(--tx);cursor:pointer;border:0;transition:transform .15s,background .2s}
+.ic:hover{background:var(--bd);transform:scale(1.06)}
+.ic:active{transform:scale(.94)}
+.pill{background:var(--soft);border-radius:21px;padding:10px 16px;font-size:14px;transition:opacity .2s}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;display:grid;place-items:center;cursor:pointer;margin-left:auto;transition:transform .15s,filter .2s;animation:pulseGlow 2.6s infinite}
+.send:hover{transform:scale(1.07)}
+.send:active{transform:scale(.93)}
+.send:disabled{opacity:.35;animation:none;transform:none}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--bg);border-top:1px solid var(--bd);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav .in{max-width:640px;margin:0 auto;display:flex;justify-content:space-around}
+.nav button{border:0;background:none;color:var(--mut);padding:10px 30px;border-radius:24px;display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.nav button:active{transform:scale(.92)}
+.nav button.on{background:var(--soft);color:var(--acc)}
+.nav svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;display:grid;gap:14px;box-shadow:0 2px 10px rgba(20,20,19,.05);animation:fadeUp .4s ease both;transition:border-color .2s,transform .2s}
+.c:hover{border-color:var(--acc3)}
+h2{font:400 19px/1.3 ui-serif,Georgia,serif;margin:0}p{margin:0;color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,textarea{width:100%;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:12px 14px;font:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea{resize:none}
+input:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(217,119,87,.18)}
+.btn{border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font:500 15px system-ui,sans-serif;border-radius:12px;padding:12px 18px;cursor:pointer;transition:transform .15s,filter .2s,background .2s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn:active{transform:scale(.96)}.btn.full{width:100%}.btn.alt{background:var(--soft);color:var(--tx)}.btn.alt:hover{background:var(--bd)}.btn:disabled{opacity:.5}
+.sos{display:block;text-align:center;text-decoration:none;background:var(--rose);color:#fff;font:600 16px system-ui,sans-serif;border-radius:12px;padding:14px;animation:pulseGlow 1.8s infinite;transition:transform .15s}
+.sos:hover{transform:scale(1.03)}
+.alert{background:var(--rosebg);border:1px solid var(--rose);border-radius:16px;padding:14px;display:grid;gap:10px;animation:pop .35s ease both}
+.out{display:grid;gap:10px}.card{background:var(--soft);border-radius:14px;padding:12px 14px;display:grid;gap:4px;text-align:left;animation:fadeUp .35s ease both;transition:transform .2s}
+.card:hover{transform:translateY(-1px)}
+.tag{display:block;text-align:center;font-size:12px;font-weight:600;color:var(--mut);margin:0 0 8px}
+.tag.loading::after{content:"";display:inline-block;width:10px;height:10px;margin-left:6px;vertical-align:-1px;border:2px solid var(--bd);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite}
+.HIGH,.LOW{color:var(--rose)}.NORMAL{color:var(--ok)}
+pre{background:var(--code);color:var(--codetx);padding:12px;border-radius:12px;overflow-x:auto;font-size:12px;margin:0;white-space:pre-wrap;word-break:break-word}
+details summary{cursor:pointer;font-weight:500}
+.hide{display:none!important}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#hempty{text-align:center;padding:36px 0 12px;animation:fadeUp .5s ease}
+#hempty h1{margin:10px 0 0;font:400 30px/1.2 ui-serif,Georgia,serif}
+.a .card,.a .alert{margin-top:10px}
+.viewIn{animation:fadeUp .3s ease both}
+
+/* typing dots */
+.dots{display:inline-flex;gap:5px;padding:6px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--acc2);animation:bounce 1.2s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+
+/* reply actions */
+.actions{display:flex;gap:8px;margin:0 0 18px;animation:fadeUp .35s ease both}
+.act{border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;transition:all .2s}
+.act:hover{color:var(--tx);border-color:var(--acc2);background:var(--soft);transform:translateY(-1px)}
+.act:active{transform:scale(.95)}
+
+/* --- sidebar + main + composer --- */
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:280px;background:var(--card);border-right:1px solid var(--bd);z-index:20;display:flex;flex-direction:column;padding:14px 12px;gap:4px;overflow-y:auto;box-shadow:4px 0 24px rgba(20,20,19,.05)}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:4px 8px 10px;font:400 19px ui-serif,Georgia,serif;font-weight:600}
+.sb-logo img{width:34px;height:34px;border-radius:9px;object-fit:cover;animation:float 4s ease-in-out infinite}
+.sb-new{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--bd);background:linear-gradient(135deg,var(--soft),var(--card));color:var(--tx);border-radius:14px;padding:11px 14px;font-size:15px;cursor:pointer;margin-bottom:8px;transition:transform .15s,border-color .2s}
+.sb-new:hover{filter:brightness(.98);border-color:var(--acc2);transform:translateY(-1px)}
+.sb-search{margin-bottom:8px}
+.sb-search input{border-radius:12px;padding:10px 12px;font-size:14px}
+.sb-nav{display:grid;gap:2px;margin-bottom:14px}
+.sb-nav button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;color:var(--tx);border-radius:10px;padding:9px 12px;font-size:14px;cursor:pointer;transition:background .2s,transform .15s}
+.sb-nav button:hover{background:var(--soft);transform:translateX(2px)}
+.sb-nav button.on{background:var(--soft);font-weight:600;color:var(--acc)}
+.sb-sec{font-size:12px;font-weight:600;color:var(--mut);padding:6px 12px 4px}
+#histList{display:grid;gap:2px}
+.hist-item{display:block;width:100%;text-align:left;border:0;background:none;color:var(--tx);border-radius:9px;padding:8px 12px;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .2s,padding-left .2s}
+.hist-item:hover{background:var(--soft);padding-left:16px}
+.hist-empty{padding:6px 12px;font-size:12px;color:var(--mut)}
+.sb-foot{margin-top:auto;padding:10px 12px 2px;border-top:1px solid var(--bd);font-size:12px;color:var(--mut)}
+.main{margin-left:280px}
+.planwrap{text-align:center;padding-top:14px}
+.planpill{display:inline-block;background:var(--soft);color:var(--mut);border-radius:999px;padding:5px 16px;font-size:13px;transition:background .3s,color .3s}
+.planpill.ok{color:var(--ok)}
+.planpill.warn{color:var(--rose)}
+.menu-btn{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:30;width:42px;height:42px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;cursor:pointer;place-items:center;transition:transform .15s}
+.menu-btn:hover{transform:scale(1.06)}
+.modes{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px}
+.modebtn{border:0;background:transparent;color:var(--mut);border-radius:999px;padding:7px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.modebtn.on{background:var(--card);color:var(--tx);box-shadow:0 1px 6px rgba(0,0,0,.14)}
+.modellabel{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+@media(min-width:861px){
+  .nav{display:none}
+  body{padding-bottom:24px}
+  .comp{position:sticky;bottom:14px}
+}
+@media(max-width:860px){
+  #sidebar{transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 40px rgba(0,0,0,.25)}
+  #sidebar.open{transform:none}
+  .main{margin-left:0}
+  .menu-btn{display:grid}
+  .top{padding-left:56px}
+  .modellabel{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="sb-logo"><img src="sos-logo.jpg" alt="SOS logo">SOS</div>
+  <button type="button" class="sb-new" id="newChatBtn">+ &nbsp;New</button>
+  <div class="sb-search"><input id="histSearch" type="search" placeholder="Search" aria-label="Search chats"></div>
+  <nav class="sb-nav">
+    <button type="button" data-goto="ai" class="on">💬 Chat</button>
+    <button type="button" data-goto="health">💚 Health helper</button>
+    <button type="button" id="sbLabBtn">🧪 Lab reports</button>
+  </nav>
+  <div class="sb-sec">Chats history</div>
+  <div id="histList"><div class="hist-empty">No saved chats yet</div></div>
+  <div class="sb-foot">SOS AI · <span id="apiStatus">checking…</span></div>
+</aside>
+<button type="button" id="menuBtn" class="menu-btn" aria-label="Open menu">☰</button>
+<main class="main">
+<div class="planwrap"><span class="planpill" id="planPill">Checking AI…</span><button type="button" id="authBtn" class="btn alt" style="padding:6px 12px;font-size:13px;margin-left:8px">Sign in</button></div>
+<div class="top">SOS</div>
+<div class="w">
+<section id="ai">
+<div id="empty"><h1>How can I help?</h1>
+<details class="card" style="margin-top:28px"><summary>Developer key</summary>
+<div class="row" style="margin-top:8px"><input id="key" readonly placeholder="Tap Generate" style="flex:1;font-family:monospace;font-size:12px"><button class="btn alt" id="mk">Generate</button><button class="btn alt" id="cp">Copy</button></div></details></div>
+<div id="aiout"></div>
+</section>
+<section class="hide" id="health">
+<div class="alert" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><h2>Emergency</h2><a class="sos" href="tel:108" target="_top" style="padding:10px 18px">Call 108 now</a></div></div>
+<details class="card"><summary>Age and allergies (optional)</summary><div class="g2" style="margin-top:8px"><input id="age" type="number" min="0" placeholder="Age"><input id="alg" placeholder="Medicine allergies"></div></details>
+<div class="g2" style="margin-top:10px"><label class="btn alt" style="text-align:center">Upload hospital report<input id="fpdf" type="file" accept="application/pdf,image/*" hidden></label><label class="btn alt" style="text-align:center">Take photo of report<input id="fcam" type="file" accept="image/*" capture="environment" hidden></label></div>
+<div id="hempty"><div class="logo"><img src="sos-logo.jpg" alt="SOS logo"></div><h1>How are you feeling?</h1><p style="margin-top:8px">Type your problem below, or send your hospital report with the buttons above (PDF or photo).</p><p style="margin-top:14px">Guidance only, not a diagnosis. Always check medicine labels and ask a pharmacist.</p></div>
+<div id="hout"></div>
+</section>
+</div>
+
+<div class="comp" id="comp">
+<span id="aist" class="tag hide"></span>
+<div class="box">
+<textarea id="q" rows="1" placeholder="Ask anything"></textarea>
+<div class="bar">
+<label class="ic" title="Add a report (PDF or photo)">+<input id="fchat" type="file" accept="application/pdf,image/*" hidden></label>
+<span class="modes"><button type="button" class="modebtn on" data-mode="ai">Chat</button><button type="button" class="modebtn" data-mode="health">Health</button></span><span class="pill hide" id="pill">SOS AI</span>
+<span class="modellabel" id="modelLabel"></span><button class="ic" id="micBtn" type="button" title="Voice input" aria-label="Voice input">🎤</button><button class="send" id="run" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+</div></div></div>
+
+</main>
+<nav class="nav"><div class="in" id="tabs">
+<button class="on" data-t="ai" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
+<button data-t="health" aria-label="Health"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg></button>
+</div></nav>
+
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+let tab='ai';
+function goTab(t){tab=t;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.t===t);
+ for(const x of['ai','health']){const s=$(x);const show=x===t;s.classList.toggle('hide',!show);if(show){s.classList.remove('viewIn');void s.offsetWidth;s.classList.add('viewIn')}}
+ $('q').placeholder=t==='ai'?'Ask anything':'Tell your problem: fever, headache...';
+ $('pill').textContent=t==='ai'?'SOS AI':'Health helper';window.scrollTo(0,0)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.t)};
+$('q').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'};
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!$('run').disabled)$('run').click()}};
+
+/* ---------- API key ---------- */
+try{$('key').value=localStorage.getItem('uat_key')||''}catch{}
+$('mk').onclick=()=>{const b=new Uint8Array(18);crypto.getRandomValues(b);
+ const k='uat_offline_'+[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+ $('key').value=k;try{localStorage.setItem('uat_key',k)}catch{}};
+$('cp').onclick=async()=>{const v=$('key').value;if(!v)return;
+ try{await navigator.clipboard.writeText(v)}catch{$('key').select();document.execCommand('copy')}
+ $('cp').textContent='Copied!';setTimeout(()=>$('cp').textContent='Copy',1800)};
+
+/* ---------- AI tool ---------- */
+/* Paste your Railway link here after deploying, e.g. https://my-app.up.railway.app */
+const BACKEND_URL=(location.origin&&location.origin!=='null')?location.origin:'';
+let sample=null;try{claude.use('sample').then(s=>{sample=s}).catch(()=>{})}catch{}
+async function askBackend(q){
+ if(!BACKEND_URL)return null;
+ try{const r=await fetch(BACKEND_URL.replace(/\/$/,'')+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q,mode:'auto'})});
+  const j=await r.json().catch(()=>({}));return j.response||null}catch{return null}}
+
+/* ---------- New feature: reply actions (Copy / Listen) ---------- */
+function addActions(box,text){
+ const row=el('div',null,'actions');
+ const cp=el('button','Copy','act');cp.type='button';
+ cp.onclick=async()=>{try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();try{document.execCommand('copy')}catch{}t.remove()}
+  cp.textContent='Copied ✓';setTimeout(()=>cp.textContent='Copy',1600)};
+ const sp=el('button','🔊 Listen','act');sp.type='button';
+ let speaking=false;
+ const stopSpeak=()=>{speaking=false;sp.textContent='🔊 Listen'};
+ sp.onclick=()=>{
+  if(!('speechSynthesis' in window)){sp.textContent='Voice not supported';setTimeout(()=>sp.textContent='🔊 Listen',1600);return}
+  if(speaking){speechSynthesis.cancel();stopSpeak();return}
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';
+  u.onend=stopSpeak;u.onerror=stopSpeak;
+  speechSynthesis.cancel();speaking=true;sp.textContent='⏹ Stop';speechSynthesis.speak(u)};
+ row.append(cp,sp);box.after(row);
+ return row;
+}
+
+$('run').onclick=async()=>{
+ const q=$('q').value.trim();if(!q)return;
+ $('q').value='';$('q').style.height='';
+ if(tab==='health'){$('hempty').classList.add('hide');$('hout').append(el('div',q,'u'));await triage(q.toLowerCase());window.scrollTo(0,document.body.scrollHeight);return}
+ $('empty').classList.add('hide');
+ const out=$('aiout');out.append(el('div',q,'u'));
+ const down=()=>window.scrollTo(0,document.body.scrollHeight);
+ const st=$('aist');st.textContent='Thinking';st.classList.remove('hide');st.classList.add('loading');$('run').disabled=true;
+ const box=el('div',null,'a');box.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';out.append(box);down();
+ let ok=false;
+ try{
+  const b=await askBackend(q);
+  if(b!==null){box.textContent=b;ok=true}
+  else if(sample){await sample(q,{onText:({text})=>{box.textContent=text;down()},cache:false});ok=true}
+  else{box.textContent='AI is not connected. Set BACKEND_URL to your server link.'}
+ }catch(e){box.textContent='Could not get an answer: '+(e.message||e.code||'error')}
+ finally{st.classList.add('hide');st.classList.remove('loading');$('run').disabled=false;if(ok&&box.textContent.trim())addActions(box,box.textContent);down()}};
+
+/* ---------- Health ---------- */
+const EMERG=['ambulance','emergency','accident','chest pain','shortness of breath','difficulty breathing','left arm pain','fainting','unconscious','stroke','heavy bleeding','bleeding','heart attack','sos','एम्बुलेंस','आपातकाल','सीने में दर्द','అంబులెన్స్','అత్యవసరం','ఛాతి నొప్పి'];
+const has=(t,k)=>/^[\x00-\x7f]+$/.test(k)?new RegExp('(?<![a-z])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z])').test(t):t.includes(k);
+const CONDS=[
+{c:'Possible serious emergency (heart, breathing or injury)',em:true,kw:EMERG,otc:[]},
+{c:'Viral fever / cold / throat infection',kw:['fever','cold','cough','sore throat','body pain','headache','chills','flu','runny nose','sneezing'],otc:[['Paracetamol','Fever, headache and body pain','Follow the label dose'],['Cetirizine','Runny nose and sneezing','May cause sleepiness'],['Warm water gargles and steam','Throat and nose relief','Safe supportive care']]},
+{c:'Stomach acidity / gastritis',kw:['stomach pain','acidity','heartburn','nausea','bloating','indigestion','gastric'],otc:[['Antacid syrup','Heartburn and gas','After meals, per label'],['Pantoprazole','Reduces stomach acid','Ask a pharmacist first']]},
+{c:'Loose motions / dehydration',kw:['diarrhea','loose motions','vomiting','dehydration'],otc:[['ORS (oral rehydration salts)','Replaces fluids and salts','Sip often through the day']]},
+{c:'Body, joint or muscle pain',kw:['back pain','joint pain','muscle pain','toothache','leg pain','neck pain','period pain','knee pain'],otc:[['Paracetamol','Pain relief','Follow the label dose'],['Warm compress and rest','Eases muscle and joint pain','Safe supportive care']]},
+{c:'Allergy / skin rash',kw:['allergy','rash','itching','itchy','hives'],otc:[['Cetirizine','Allergy and itching','May cause sleepiness'],['Calamine lotion','Soothes itchy skin','Apply on the skin only']]},
+{c:'General weakness / feeling unwell',kw:['unhealthy','un healthy','not well','unwell','sick','tired','weak','weakness','fatigue','dizzy','dizziness'],otc:[['ORS (oral rehydration salts)','Helps with weakness and dehydration','Sip often'],['Rest, water and a proper meal','Most tiredness improves with this','Check your temperature']]}];
+const GENERAL=CONDS[CONDS.length-1];
+const FLAGS='Go to a hospital if: fever above 39°C (102°F), symptoms last more than 3 days, trouble breathing, severe pain, constant vomiting, or you feel much worse.';
+let pos={lat:0,lon:0,live:false};
+function getPos(){return new Promise(res=>{if(!navigator.geolocation)return res(pos);
+ navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,live:true};res(pos)},()=>res(pos),{timeout:2500,maximumAge:60000})})}
+const maps=q=>pos.live?`https://www.google.com/maps/search/${encodeURIComponent(q)}/@${pos.lat},${pos.lon},14z`:`https://www.google.com/maps/search/${encodeURIComponent(q+' near me')}`;
+const lk=(txt,q)=>{const a=el('a',txt,'btn alt');a.href=maps(q);a.target='_blank';a.rel='noopener';a.style.cssText='display:block;text-align:center;text-decoration:none';return a};
+async function triage(t){
+ const out=el('div',null,'a');$('hout').append(out);
+ await getPos();
+ const em=CONDS[0].kw.some(k=>has(t,k));
+ let hit=em?[CONDS[0]]:CONDS.slice(1).filter(c=>c.kw.some(k=>has(t,k)));
+ const matched=hit.length>0;if(!matched)hit=[GENERAL];
+ const age=$('age').value===''?null:+$('age').value;
+ const alg=$('alg').value.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
+ const seen=new Set();let meds=[];
+ for(const c of hit)for(const m of c.otc)if(!seen.has(m[0])){seen.add(m[0]);meds.push(m)}
+ meds=meds.filter(m=>!alg.some(a=>(m[0]+' '+m[1]).toLowerCase().includes(a)));
+ let note='';
+ if(em)meds=[];
+ else if(age!==null&&age<12){meds=[];note='For children under 12, do not give medicine on your own. Please see a children\'s doctor for the right dose.'}
+ else if(age!==null&&age<18)note='You are under 18: ask a parent or a pharmacist for the right dose before taking any medicine.';
+ if(em){const a=el('div',null,'alert');a.append(el('h2','Serious symptoms. Call 108 or go to the nearest emergency room now.'));
+  const l=el('a','Call 108 now','sos');l.href='tel:108';l.target='_top';a.append(l);out.append(a)}
+ const m=el('div',null,'card');m.append(el('p','Possible cause'),el('h2',hit.map(c=>c.c).join(' + ')));out.append(m);
+ if(!matched)out.append(el('div','I could not match your words exactly. Add details like fever, cough, headache, stomach pain or rash for better advice.','card'));
+ if(note)out.append(el('div',note,'card'));
+ if(meds.length){const d=el('div',null,'card');d.append(el('h2','Medicines you can ask a pharmacist about'));
+  for(const x of meds)d.append(el('p',x[0]+' — '+x[1]+' ('+x[2]+')'));
+  d.append(el('p','Not a prescription. Read the label and check with a pharmacist.'));out.append(d)}
+ if(!em)out.append(el('div',FLAGS,'card'));
+ const h=el('div',null,'card');h.style.gap='8px';
+ h.append(el('h2','Nearest hospitals'),el('p',pos.live?'Using your live location.':'Live location is blocked in this view, so Google Maps will use your phone location when it opens.'));
+ h.append(lk('Hospitals near me','hospital'),lk('Government hospitals','government hospital'),lk('Emergency rooms (24 hours)','emergency hospital 24 hours'),lk('Pharmacies','pharmacy'));
+ out.append(h)}
+
+/* ---------- Lab / hospital reports ---------- */
+function renderLab(items){const out=el('div',null,'a');$('hout').append(out);let bad=0,n=0;
+ for(const it of items){const{n:name,v,u,lo,hi}=it;if([v,lo,hi].some(x=>typeof x!=='number'||Number.isNaN(x)))continue;
+  const f=v<lo?'LOW':v>hi?'HIGH':'NORMAL';n++;if(f!=='NORMAL')bad++;
+  const c=el('div',null,'card');const t=el('div');t.style.cssText='display:flex;justify-content:space-between;gap:8px';
+  t.append(el('h2',String(name)),el('span',f,'tag '+f));c.append(t,el('p',`${v} ${u||''} (reference ${lo}–${hi})`));out.append(c)}
+ out.prepend(el('div',n?(bad?`${bad} of ${n} value(s) are outside the reference range`:'All values are within the reference range'):'No results with a reference range were found.','card'))}
+const toBlob=c=>new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+async function imgToBlob(file){const bm=await createImageBitmap(file);const sc=Math.min(1,1600/Math.max(bm.width,bm.height));
+ const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return toBlob(c)}
+const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.append(e)});
+async function pdfToBlobs(file){
+ if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const blobs=[];
+ for(let i=1;i<=Math.min(doc.numPages,4);i++){const pg=await doc.getPage(i);const vp=pg.getViewport({scale:1.6});
+  const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;blobs.push(await toBlob(c))}
+ return blobs}
+const LABPROMPT='These images are a medical lab report. Extract every test that has a numeric result AND a reference range printed in the report. Return ONLY a JSON array, no other text: [{"name":"","value":0,"unit":"","min":0,"max":0}]. Use the report\'s own reference range. For ranges like "<200" use min 0 and max 200; for ">40" use min 40 and a max of 100000. Skip tests with no numeric value or no range.';
+async function readReport(file){
+ if(!file)return;$('hempty').classList.add('hide');
+ const th=$('hout');th.append(el('div','Report: '+file.name,'u'));
+ const box=el('div',null,'a');th.append(box);
+ const say=m=>{box.textContent=m;window.scrollTo(0,document.body.scrollHeight)};
+ if(!sample){
+   try{
+    say('Reading your report...');
+    const blobs=file.type==='application/pdf'?await pdfToBlobs(file):[await imgToBlob(file)];
+    const dataUrls=await Promise.all(blobs.map(b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)})));
+    const r=await fetch('/api/ai/lab-report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images:dataUrls})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!Array.isArray(j.items)||!j.items.length){say(j.error||'Could not read this file. Try a clear photo.');return}
+    say('Here is what I found. Please compare it with your original report and show it to a doctor.');
+    renderLab(j.items.map(x=>({n:x.name,v:+x.value,u:x.unit,lo:+x.min,hi:+x.max})));
+    window.scrollTo(0,document.body.scrollHeight);return;
+   }catch(e){say('Could not read this file. Try a clear photo of the report.');return}
+  }
+ try{
+  say('Reading your report...');
+  const blobs=file.type==='application/pdf'?await pdfToBlobs(file):[await imgToBlob(file)];
+  const lim=await sample.limits();
+  if(!lim.images){say('Photo reading is not available here.');return}
+  const list=await sample.json(LABPROMPT,{images:blobs,cache:false});
+  if(!Array.isArray(list)||!list.length){say('I could not find test values in this file. Try a clearer photo.');return}
+  say('Here is what I found. Please compare it with your original report and show it to a doctor.');
+  renderLab(list.map(x=>({n:x.name,v:+x.value,u:x.unit,lo:+x.min,hi:+x.max})));
+  window.scrollTo(0,document.body.scrollHeight)
+ }catch(e){say('Could not read this file. Try a clear photo of the report.')}}
+for(const id of['fpdf','fcam'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)readReport(f)};
+$('fchat').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;goTab('health');readReport(f)};
+</script>
+
+<script>
+/* ---------- Sidebar / history / status (SOS layout) ---------- */
+(function(){
+ const $=id=>document.getElementById(id);
+ const Hist={
+  key:'sos_history_v1',
+  all(){try{return JSON.parse(localStorage.getItem(this.key)||'[]')}catch{return[]}},
+  save(q,a){if(!q||!a)return;const items=this.all().filter(x=>x.q!==q);items.unshift({q,a,ts:Date.now()});try{localStorage.setItem(this.key,JSON.stringify(items.slice(0,30)))}catch{};renderHist()},
+ };
+ function renderHist(){
+  const list=$('histList');if(!list)return;
+  const query=($('histSearch')?.value||'').toLowerCase();
+  const items=Hist.all().filter(x=>!query||x.q.toLowerCase().includes(query));
+  list.innerHTML='';
+  if(!items.length){list.innerHTML='<div class="hist-empty">No saved chats yet</div>';return}
+  for(const it of items){
+   const b=document.createElement('button');b.type='button';b.className='hist-item';b.textContent=it.q;b.title=it.q;
+   b.onclick=()=>{
+    goTab('ai');$('empty').classList.add('hide');const out=$('aiout');out.innerHTML='';
+    out.append(el('div',it.q,'u'));out.append(el('div',it.a,'a'));
+    $('sidebar').classList.remove('open');window.scrollTo(0,document.body.scrollHeight);
+   };
+   list.appendChild(b);
+  }
+ }
+ // save completed AI answers (observe chat output settling)
+ let saveTimer=null,lastSig='';
+ const aiout=$('aiout');
+ if(aiout){new MutationObserver(()=>{
+   clearTimeout(saveTimer);
+   saveTimer=setTimeout(()=>{
+    const users=[...aiout.querySelectorAll('.u')];const answers=[...aiout.querySelectorAll('.a')];
+    const q=users.length?users[users.length-1].textContent.trim():'';
+    const a=answers.length?answers[answers.length-1].textContent.trim():'';
+    const sig=q+'|'+a;
+    if(q&&a&&sig!==lastSig&&a!=='Thinking...'){lastSig=sig;Hist.save(q,a)}
+   },900);
+  }).observe(aiout,{childList:true,subtree:true,characterData:true});}
+ const nb=$('newChatBtn');if(nb)nb.onclick=()=>{$('aiout').innerHTML='';$('hout').innerHTML='';$('empty').classList.remove('hide');$('hempty').classList.remove('hide');$('q').value='';goTab('ai');$('sidebar')?.classList.remove('open');window.scrollTo(0,0)};
+ const hs=$('histSearch');if(hs)hs.oninput=renderHist;
+ for(const b of document.querySelectorAll('[data-goto]'))b.onclick=()=>{goTab(b.dataset.goto);$('sidebar')?.classList.remove('open')};
+ const lab=$('sbLabBtn');if(lab)lab.onclick=()=>{goTab('health');$('sidebar')?.classList.remove('open');$('fpdf')?.click()};
+ const mb=$('menuBtn');if(mb)mb.onclick=()=>$('sidebar')?.classList.toggle('open');
+ for(const b of document.querySelectorAll('.modebtn'))b.onclick=()=>goTab(b.dataset.mode);
+ // keep mode pills + sidebar nav in sync with tab (pill text is set by goTab)
+ setInterval(()=>{
+   const pill=$('pill')?.textContent||'';
+   const isHealth=pill.startsWith('Health');
+   for(const b of document.querySelectorAll('.modebtn'))b.classList.toggle('on',b.dataset.mode===(isHealth?'health':'ai'));
+   for(const b of document.querySelectorAll('[data-goto]'))b.classList.toggle('on',b.dataset.goto===(isHealth?'health':'ai'));
+ },400);
+ // API status pill + model label
+ (async()=>{
+  try{
+   const r=await fetch('/api/offline/status');const j=await r.json();
+   const pill=$('planPill');const foot=$('apiStatus');const ml=$('modelLabel');
+   if(j.gemini_configured||j.openrouter_configured){if(pill){pill.textContent='AI Connected';pill.classList.add('ok')}if(foot)foot.textContent='AI connected';}
+   else{if(pill){pill.textContent='API key needed';pill.classList.add('warn')}if(foot)foot.textContent='API key needed';}
+   if(ml)ml.textContent=String(j.engine||'').slice(0,40);
+  }catch{
+   const pill=$('planPill');if(pill)pill.textContent='Offline mode';
+  }
+ })();
+ // Voice input (browser speech recognition, when available)
+ const mic=$('micBtn');
+ if(mic)mic.onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){const st=$('aist');if(st){st.textContent='Voice input needs Chrome/Edge.';st.classList.remove('hide');setTimeout(()=>st.classList.add('hide'),3000)}return}
+  try{
+   const rec=new SR();rec.lang='en-US';rec.interimResults=false;
+   rec.onresult=e=>{const txt=[...e.results].map(r=>r[0].transcript).join(' ');const q=$('q');q.value=(q.value?q.value+' ':'')+txt;q.dispatchEvent(new Event('input',{bubbles:true}))};
+   rec.onend=()=>{mic.style.opacity='1'};
+   mic.style.opacity='.4';rec.start();
+  }catch{}
+ };
+ renderHist();
+})();
+</script>
+
+
+<!-- auth modal -->
+<div id="authModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;align-items:center;justify-content:center;padding:16px">
+ <div style="background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;max-width:360px;width:100%;display:grid;gap:12px">
+  <h2 style="margin:0">Sign in</h2>
+  <input id="authUser" placeholder="Username (min 3 chars)" autocomplete="username">
+  <input id="authPass" type="password" placeholder="Password (min 4 chars)" autocomplete="current-password">
+  <div class="row" style="gap:8px">
+   <button class="btn" id="authLogin" type="button" style="flex:1">Sign in</button>
+   <button class="btn alt" id="authSignup" type="button" style="flex:1">Create new account</button>
+  </div>
+  <button class="btn" id="authSubmit" type="button" style="width:100%">Submit</button>
+  <button class="btn alt" id="authClose" type="button">Close</button>
+  <div id="authMsg" style="font-size:13px;color:var(--mut)"></div>
+ </div>
+</div>
+
+<script>
+/* ---------- Auth (sign in / sign up) ---------- */
+(function(){
+ const $=id=>document.getElementById(id);
+ const API=(location.origin&&location.origin!=='null')?location.origin:'';
+ function tok(){try{return localStorage.getItem('sos_token')||''}catch{return''}}
+ function setTok(t){try{if(t)localStorage.setItem('sos_token',t);else localStorage.removeItem('sos_token')}catch{}}
+ async function api(path,opts){
+  const o=opts||{};const h=Object.assign({'Content-Type':'application/json'},o.headers||{});
+  const t=tok();if(t)h['Authorization']='Bearer '+t;
+  const r=await fetch(API.replace(/\/$/,'')+path,Object.assign({},o,{headers:h}));
+  const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,data:j};
+ }
+ function msg(s){const m=$('authMsg');if(m)m.textContent=s||''}
+ function updateUI(user){
+  const b=$('authBtn');if(!b)return;
+  if(user){b.textContent=user.username+' (signed in)';b.dataset.user=user.username;}
+  else{b.textContent='Sign in';delete b.dataset.user;}
+ }
+ async function checkMe(){
+  if(!tok()){updateUI(null);return;}
+  const r=await api('/api/auth/me');
+  if(r.ok&&r.data&&r.data.user){updateUI(r.data.user);}
+  else{setTok('');updateUI(null);}
+ }
+ function openAuth(){const m=$('authModal');if(m){m.style.display='flex';msg('');}}
+ function closeAuth(){const m=$('authModal');if(m)m.style.display='none';}
+ async function doAuth(mode){
+  const u=($('authUser').value||'').trim();const p=$('authPass').value||'';
+  if(!u||!p){msg('Enter username and password.');return;}
+  const path=mode==='signup'?'/api/auth/signup':'/api/auth/login';
+  const r=await api(path,{method:'POST',body:JSON.stringify({username:u,password:p})});
+  if(!r.ok){msg((r.data&&r.data.error)||'Failed.');return;}
+  setTok(r.data.token);closeAuth();await checkMe();msg('');
+  const q=$('q');if(q){q.focus();}
+ }
+ async function logout(){
+  await api('/api/auth/logout',{method:'POST'});
+  setTok('');updateUI(null);
+ }
+ const authBtn=$('authBtn');
+ if(authBtn)authBtn.onclick=()=>{if(authBtn.dataset.user){
+   if(confirm('Sign out?'))logout();
+ }else openAuth();};
+ const al=$('authLogin');if(al)al.onclick=()=>doAuth('login');
+ const as=$('authSignup');if(as)as.onclick=()=>doAuth('signup');
+ const su=$('authSubmit');if(su)su.onclick=()=>doAuth('login');
+ const ac=$('authClose');if(ac)ac.onclick=closeAuth;
+ checkMe();
+})();
+</script>
+</body>
+</html>
